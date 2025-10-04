@@ -42,12 +42,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         body: JSON.stringify({ email, password }),
       });
 
+      //Verificamos si la respuesta es json
+      const contentType = res.headers.get("content-type");
+      const isJson = contentType?.includes("application/json");
+
       if (!res.ok) {
-        const err = await res.json();
-        throw new Error(err.message);
+        //Verificamos si el contenido es json, si no, esperamos y la parseamos
+        const err = isJson ? await res.json() : null;
+
+        //Mostramos el mensaje de error que venga del backend o uno por defecto
+        const message = err?.message || `Error ${res.status}: ${res.statusText}` || "Error desconocido al iniciar sesión";
+        throw new Error(message);
       }
 
-      const data = await res.json();
+      //Validamos que la respuesta sea json, si no es así, esperamos que el servidor mande un json, si no loo hace lanzamos un error
+      const data = isJson ? await res.json() : null;
+      if (!data?.user || data?.accessToken) throw new Error("Error por parte del servidor, intente más tarde");
 
       const dataUser = { id: data.user.id, email: data.user.email, name: data.user.name };
       setUser(dataUser);
@@ -56,6 +66,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         ...dataUser,
         accessToken: data.accessToken
       }));
+
+      //Añadimos un catch para errores inesperados
+    } catch (error: any) {
+      throw new Error(error.message || "Error desconocido al iniciar sesión");
 
     } finally {
       setLoading(false);
@@ -72,12 +86,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         body: JSON.stringify({ name, email, password }),
       });
 
+      //Verificamos si la respuesta es json
+      const contentType = res.headers.get("content-type");
+      const isJson = contentType?.includes("application/json");
+
       if (!res.ok) {
-        const err = await res.json();
-        throw new Error(err.message);
+        //Verificamos si el contenido es json, si no, esperamos y la parseamos
+        const err = isJson ? await res.json() : null;
+
+        //Mostramos el mensaje de error que venga del backend o uno por defecto
+        const message = err?.message || `Error ${res.status}: ${res.statusText}` || "Error desconocido al iniciar sesión";
+        throw new Error(message);
       }
 
-      const data = await res.json();
+      //Validamos que la respuesta sea json, si no es así, esperamos que el servidor mande un json, si no loo hace lanzamos un error
+      const data = isJson ? await res.json() : null;
+      if (!data?.user || data?.accessToken) throw new Error("Error por parte del servidor, intente más tarde");
 
       const dataUser = { id: data.user.id, email: data.user.email, name: data.user.name };
       setUser(dataUser);
@@ -86,7 +110,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         ...dataUser,
         accessToken: data.accessToken
       }));
-      
+
+      //Añadimos un catch para errores inesperados
+    } catch (error: any) {
+      throw new Error(error.message || "Error desconocido al iniciar sesión");
+
     } finally {
       setLoading(false);
     }
